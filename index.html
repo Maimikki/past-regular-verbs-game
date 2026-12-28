@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Past Regular Verbs Challenge (ม.1)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Kanit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    body { font-family: 'Kanit','Fredoka',sans-serif; background:linear-gradient(135deg,#e0f2fe,#f3e8ff 50%,#fef3c7); min-height:100vh }
+    .eng { font-family:'Fredoka',sans-serif }
+    .game-btn { transition:.15s; box-shadow:0 6px 0 rgba(0,0,0,.12) }
+    .game-btn:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.12) }
+  </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-6">
+  <main class="w-full max-w-2xl bg-white/95 rounded-3xl shadow-2xl border-4 border-white overflow-hidden">
+    <header class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-4 text-white flex justify-between items-center">
+      <div class="flex items-center gap-3"><span class="text-3xl">🚀</span><div><h1 class="font-bold text-xl">Past Regular Verbs</h1><p class="text-sm text-indigo-100">ภารกิจตะลุยคำกริยาเติม -ed (ม.1)</p></div></div>
+      <button id="soundBtn" class="p-2 bg-white/20 rounded-xl" onclick="toggleSound()">🔊</button>
+    </header>
+    <section class="p-5 sm:p-8">
+      <div id="start" class="text-center">
+        <div class="text-6xl mb-4">📚✨</div>
+        <h2 class="text-3xl font-bold text-slate-800 mb-3">พร้อมหรือยัง? มาลุยกันเลย!</h2>
+        <p class="text-slate-600 mb-8">ทดสอบคำกริยาเติม <b class="eng text-indigo-600">-ed</b> จำนวน 20 ข้อ</p>
+        <button onclick="startGame()" class="game-btn px-10 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xl rounded-2xl">เริ่มเล่นเกมเลย! ▶️</button>
+      </div>
+      <div id="game" class="hidden">
+        <div class="flex justify-between mb-3 font-bold"><span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full">ข้อที่ <span id="num">1</span> / 20</span><span class="text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">⭐ <span id="score">0</span></span></div>
+        <div class="w-full h-3 bg-slate-200 rounded-full mb-6 overflow-hidden"><div id="progress" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500"></div></div>
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 text-center mb-6">
+          <p class="text-slate-500 text-sm mb-1">จงเปลี่ยนคำกริยานี้ให้อยู่ในรูป Past Simple (V.2)</p>
+          <div id="base" class="eng text-5xl font-bold text-indigo-700 mb-2"></div>
+          <p class="text-slate-600">แปลว่า: <b id="meaning"></b></p>
+        </div>
+        <div id="choices" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+        <div id="feedback" class="hidden rounded-2xl p-4 mb-5 text-center border-2"></div>
+        <button id="next" onclick="nextQuestion()" class="hidden game-btn w-full px-10 py-3.5 bg-indigo-500 text-white font-bold text-lg rounded-2xl">ข้อถัดไป ➡️</button>
+      </div>
+      <div id="result" class="hidden text-center">
+        <div id="emoji" class="text-7xl mb-3">🏆</div>
+        <h2 class="text-3xl font-bold text-slate-800 mb-1">จบภารกิจแล้ว!</h2>
+        <p id="message" class="text-slate-600 mb-6"></p>
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-3xl p-6 mb-6 inline-block w-full max-w-sm">
+          <p class="text-slate-500">คะแนนรวมของคุณ</p>
+          <div class="eng text-6xl font-bold text-indigo-600"><span id="final">0</span> <span class="text-2xl text-slate-400">/ 20</span></div>
+          <div class="mt-2 text-sm font-bold text-purple-600">ความแม่นยำ <span id="accuracy">0</span>%</div>
+        </div>
+        <button onclick="startGame()" class="game-btn w-full px-10 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xl rounded-2xl">เล่นใหม่อีกครั้ง 🔄</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const data=[
+      ['play','played','plaied','เล่น','หน้า y เป็นสระให้เติม -ed'],['study','studied','studyed','เรียน','หน้า y เป็นพยัญชนะให้เปลี่ยน y เป็น ied'],['stop','stopped','stoped','หยุด','เบิ้ลตัวสะกดท้ายคำ'],['plan','planned','planed','วางแผน','เบิ้ลตัวสะกดท้ายคำ'],['cry','cried','cryed','ร้องไห้','เปลี่ยน y เป็น i แล้วเติม -ed'],['enjoy','enjoyed','enjoied','สนุกสนาน','หน้า y เป็นสระให้เติม -ed'],['dance','danced','danceed','เต้นรำ','ลงท้ายด้วย e ให้เติม -d'],['try','tried','tryed','พยายาม / ลอง','เปลี่ยน y เป็น i แล้วเติม -ed'],['drop','dropped','droped','ทำหล่น','เบิ้ลตัวสะกดท้ายคำ'],['carry','carried','carryed','ถือ / แบก','เปลี่ยน y เป็น i แล้วเติม -ed'],
+      ['walk','walked','walkd','เดิน','เติม -ed ได้เลย'],['watch','watched','watchd','ดู / ชม','เติม -ed ได้เลย'],['clean','cleaned','cleand','ทำความสะอาด','เติม -ed ได้เลย'],['love','loved','loveed','รัก','ลงท้ายด้วย e ให้เติม -d'],['open','opened','opennd','เปิด','เติม -ed ได้เลย'],['jump','jumped','jumpd','กระโดด','เติม -ed ได้เลย'],['cook','cooked','cookd','ทำอาหาร','เติม -ed ได้เลย'],['clap','clapped','claped','ปรบมือ','เบิ้ลตัวสะกดท้ายคำ'],['rain','rained','raine','ตกฝน','เติม -ed ได้เลย'],['smile','smiled','smileed','ยิ้ม','ลงท้ายด้วย e ให้เติม -d']
+    ];
+    let questions=[],index=0,score=0,answered=false,sound=true,synth;
+    function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+    function toggleSound(){sound=!sound;document.getElementById('soundBtn').textContent=sound?'🔊':'🔇'}
+    function tone(ok){if(!sound)return;try{if(!synth)synth=new Tone.PolySynth(Tone.Synth).toDestination();Tone.start();synth.triggerAttackRelease(ok?['C5','E5','G5']:['E3','C3'],'8n')}catch(e){}}
+    function startGame(){
+      questions=shuffle(data);index=0;score=0;
+      document.getElementById('start').classList.add('hidden');document.getElementById('result').classList.add('hidden');
+      document.getElementById('game').classList.remove('hidden');document.getElementById('score').textContent='0';
+      load();
+    }
+    function load(){
+      answered=false;const q=questions[index];
+      document.getElementById('num').textContent=index+1;document.getElementById('progress').style.width=((index+1)*5)+'%';
+      document.getElementById('base').textContent=q[0];document.getElementById('meaning').textContent=q[3];
+      document.getElementById('feedback').classList.add('hidden');document.getElementById('next').classList.add('hidden');
+      const opts=shuffle([q[1],q[2]]),choices=document.getElementById('choices');choices.innerHTML='';
+      opts.forEach(word=>{
+        const b=document.createElement('button');b.className='game-btn eng text-3xl font-bold py-5 rounded-2xl border-2 border-sky-300 bg-sky-50 text-sky-900';b.textContent=word;
+        b.onclick=()=>check(b,word,q);choices.appendChild(b);
+      });
+    }
+    function check(button,word,q){
+      if(answered)return;answered=true;
+      [...document.getElementById('choices').children].forEach(b=>{
+        b.disabled=true;
+        b.className=b.textContent===q[1]?'game-btn eng text-3xl font-bold py-5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-800':'game-btn eng text-3xl font-bold py-5 rounded-2xl border-2 border-slate-200 bg-slate-100 text-slate-400';
+      });
+      const ok=word===q[1];if(ok)score++;
+      document.getElementById('score').textContent=score;
+      const f=document.getElementById('feedback');f.classList.remove('hidden');
+      f.className=ok?'rounded-2xl p-4 mb-5 text-center border-2 bg-emerald-50 border-emerald-300 text-emerald-800':'rounded-2xl p-4 mb-5 text-center border-2 bg-rose-50 border-rose-300 text-rose-800';
+      f.innerHTML=ok?`<b class="text-xl">🎉 ถูกต้อง เก่งมาก!</b><p class="eng text-lg mt-1">${q[0]} → ${q[1]}</p><p class="text-sm">${q[4]}</p>`:`<b class="text-xl">❌ ยังไม่ถูกนะ สู้ๆ!</b><p class="mt-1">คำที่ถูกคือ <b class="eng text-lg underline">${q[1]}</b></p><p class="text-sm">${q[4]}</p>`;
+      tone(ok);const next=document.getElementById('next');next.classList.remove('hidden');next.textContent=index===19?'ดูสรุปคะแนน 🏆':'ข้อถัดไป ➡️';
+    }
+    function nextQuestion(){index++;index<20?load():showResult()}
+    function showResult(){
+      document.getElementById('game').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
+      document.getElementById('final').textContent=score;const pct=Math.round(score/20*100);document.getElementById('accuracy').textContent=pct;
+      document.getElementById('emoji').textContent=score>=18?'👑':score>=14?'🌟':score>=10?'👍':'💪';
+      document.getElementById('message').textContent=score>=18?'สุดยอดอัจฉริยะ! แม่นยำมาก':score>=14?'ทำได้ดีมากเลย!':score>=10?'ผ่านเกณฑ์แล้ว! ลองทบทวนกฎแล้วเล่นใหม่':'ไม่เป็นไรนะ! ลองทบทวนแล้วแก้มือใหม่';
+    }
+  </script>
+</body>
+</html>
